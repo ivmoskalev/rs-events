@@ -1,0 +1,21 @@
+{
+  "name": "rs-events",
+  "version": "1.0.0",
+  "description": "CLI application to fetch, validate, merge, and store RS School event data",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "fetch": "tsx src/index.ts",
+    "build": "tsc",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": ["rs-school", "events", "parser", "cli"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.0.9",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.3.5"
+  }
+}

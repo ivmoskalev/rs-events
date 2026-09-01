@@ -1,39 +1,17 @@
 import { writeFile, rename, mkdir } from 'fs/promises';
 import { dirname } from 'path';
-import type { MergedEvent, Output } from '../schemas/output.js';
+import type { Output } from '../schemas/output.js';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
 
-interface FetchError {
-  eventId?: number;
-  endpoint: string;
-  error: string;
-  timestamp: string;
-}
-
 export async function writeEventsToFile(
-  upcomingEvents: MergedEvent[],
-  pastEvents: MergedEvent[],
-  fetchErrors: FetchError[],
+  output: Output,
   outputPath: string,
 ): Promise<void> {
   try {
     // Ensure data directory exists
     const dir = dirname(outputPath);
     await mkdir(dir, { recursive: true });
-
-    // Build output structure with metadata
-    const output: Output = {
-      metadata: {
-        lastUpdated: new Date().toISOString(),
-        totalEvents: upcomingEvents.length + pastEvents.length,
-        upcomingCount: upcomingEvents.length,
-        pastCount: pastEvents.length,
-        fetchErrors,
-      },
-      upcomingEvents,
-      pastEvents,
-    };
 
     // Serialize to JSON
     const jsonContent = config.output.prettyPrint
@@ -50,7 +28,7 @@ export async function writeEventsToFile(
       totalEvents: output.metadata.totalEvents,
       upcomingCount: output.metadata.upcomingCount,
       pastCount: output.metadata.pastCount,
-      errorsCount: fetchErrors.length,
+      errorsCount: output.metadata.fetchErrors.length,
     });
   } catch (error) {
     logger.error('Failed to write events to file', {

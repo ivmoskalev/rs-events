@@ -7,16 +7,28 @@
   "scripts": {
     "fetch": "tsx src/index.ts",
     "build": "tsc",
+    "sam:build": "node scripts/run-sam.mjs build",
+    "sam:validate": "node scripts/run-sam.mjs validate --lint",
     "test": "tsx --test src/**/*.test.ts",
     "type-check": "tsc --noEmit"
   },
-  "keywords": ["rs-school", "events", "parser", "cli"],
+  "keywords": [
+    "rs-school",
+    "events",
+    "parser",
+    "cli"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.162",
     "@types/node": "^25.0.9",
+    "esbuild": "^0.28.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "zod": "^4.3.5"
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1123.0",
+    "zod": "^4.5.4"
   }
 }

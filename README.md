@@ -86,21 +86,24 @@ Each event includes:
   title: string;
   description?: string;
 
-  // Date and time (ISO 8601)
-  date: string;
+  // Card-ready date and time in the event timezone
+  date: string;               // YYYY-MM-DD
+  time: string;               // e.g. "11:00 Tashkent"
   startTime?: string;
   endTime?: string;
   timezone?: string;
 
   // Organization
-  organizedBy?: string;
-  organization?: string;
-  eventType?: string;
+  organizedBy: string;        // "Online" or the physical location
+  organization: string;
+  eventType: string;
+  additionalInfo?: string;
   eventStatus?: string;
 
-  // Location (defaults to "Online" if not specified)
+  // Location
+  type: "Online" | "Offline";
   address: string;
-  city: string;
+  city: string;               // Empty for online events
   country?: string;
   venue?: string;
 

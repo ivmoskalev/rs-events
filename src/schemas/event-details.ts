@@ -18,6 +18,7 @@ const ParticipationFormatSchema = z.object({
   online: z.boolean().optional(),
   online_label: z.string().optional(),
   indoor: z.boolean().optional(),
+  location: z.string().optional(),
 });
 
 // Schema for registration limit info
@@ -97,14 +98,20 @@ const MainPropertiesSchema = z.object({
 });
 
 // Schema for a page part
-const PagePartSchema = z.object({
-  type: z.string(),
-  properties: z.union([
-    EventNavigationPropertiesSchema,
-    MainPropertiesSchema,
-    z.object({}).passthrough(), // Allow other types we don't care about
-  ]).optional(),
-});
+const PagePartSchema = z.union([
+  z.object({
+    type: z.literal('EventNavigation'),
+    properties: EventNavigationPropertiesSchema.optional(),
+  }),
+  z.object({
+    type: z.literal('Main'),
+    properties: MainPropertiesSchema.optional(),
+  }),
+  z.object({
+    type: z.string(),
+    properties: z.object({}).passthrough().optional(),
+  }),
+]);
 
 // Schema for the full event details response (array of page parts)
 export const EventDetailsResponseSchema = z.array(PagePartSchema);

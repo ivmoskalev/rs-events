@@ -27,7 +27,7 @@ Parameters:
     Default: https://wearecommunity.io
   IncludePastEvents:
     Type: String
-    Default: 'false'
+    Default: 'true'
     AllowedValues: ['true', 'false']
   CacheControl:
     Type: String

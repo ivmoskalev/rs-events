@@ -320,7 +320,7 @@ sam deploy \
 | `ScheduleState` | `ENABLED` | Set to `DISABLED` for manual-only execution |
 | `CommunityId` | `9` | wearecommunity.io community ID |
 | `EventsApiBaseUrl` | `https://wearecommunity.io` | Source API base URL |
-| `IncludePastEvents` | `false` | Include past events in the published output |
+| `IncludePastEvents` | `true` | Include past events in the published output |
 | `CacheControl` | `public, max-age=3600, stale-if-error=86400` | S3/CloudFront cache header |
 | `LogRetentionDays` | `30` | CloudWatch log retention |
 | `Architecture` | `arm64` | Lambda architecture (`arm64` or `x86_64`) |

@@ -11,7 +11,7 @@ param(
   [int]$CommunityId = 9,
   [string]$EventsApiBaseUrl = 'https://wearecommunity.io',
   [ValidateSet('true', 'false')]
-  [string]$IncludePastEvents = 'false',
+  [string]$IncludePastEvents = 'true',
   [string]$CacheControl = 'public, max-age=3600, stale-if-error=86400',
   [ValidateSet('arm64', 'x86_64')]
   [string]$Architecture = 'arm64',

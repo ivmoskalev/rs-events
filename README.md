@@ -272,7 +272,7 @@ npm run sam:build
 PowerShell:
 
 ```powershell
-./scripts/deploy.ps1 `
+powershell -ExecutionPolicy Bypass -File ./scripts/deploy.ps1 `
   -StackName rs-school-events `
   -Profile school-admin `
   -Region eu-central-1
@@ -284,7 +284,7 @@ when configuring a CDN origin.
 ### Deploy with an existing bucket
 
 ```powershell
-./scripts/deploy.ps1 `
+powershell -ExecutionPolicy Bypass -File ./scripts/deploy.ps1 `
   -StackName rs-school-events `
   -Profile school-admin `
   -Region eu-central-1 `
@@ -347,6 +347,60 @@ aws lambda invoke \
   --function-name FUNCTION_NAME_FROM_STACK_OUTPUT \
   response.json
 ```
+
+### Manual Lambda upload
+
+SAM deployment is the recommended path because it configures the function, IAM
+role, schedule, log retention, and optional bucket consistently. If an operator
+must create the function manually, a self-contained ZIP can be produced with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ./scripts/package-lambda.ps1
+```
+
+This generates `dist/events-lambda.zip`; upload it to a Lambda function using
+the Node.js 22.x runtime with architecture `arm64` or `x86_64` and handler:
+
+```text
+lambda.handler
+```
+
+Set these Lambda environment variables:
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `EVENTS_BUCKET_NAME` | yes | none |
+| `EVENTS_OBJECT_KEY` | no | `events/events.json` |
+| `EVENTS_CACHE_CONTROL` | no | `public, max-age=3600, stale-if-error=86400` |
+| `EVENTS_COMMUNITY_ID` | no | `9` |
+| `EVENTS_API_BASE_URL` | no | `https://wearecommunity.io` |
+| `EVENTS_INCLUDE_PAST` | no | `true` |
+| `EVENTS_INCLUDE_UPCOMING` | no | `true` |
+
+Attach an execution role with CloudWatch Logs permissions and this least-privilege
+write permission, substituting the chosen bucket and key:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::BUCKET_NAME/events/events.json"
+    }
+  ]
+}
+```
+
+Set the function timeout to 300 seconds and memory to 512 MB. Create an
+EventBridge rule targeting the function with `cron(0 3 * * ? *)` for daily
+execution at 03:00 UTC, or invoke it manually from the Lambda console.
+
+The bundled `lambda.mjs` is specific to AWS Lambda because it includes the S3
+publisher. The reusable `collectEvents()` function is independent of Lambda and
+can be called by another Node.js scheduler or hosting platform; such a caller
+only needs to provide its own persistence step.
 
 Redeploy after code or parameter changes by running the same deployment command.
 Delete the stack with:

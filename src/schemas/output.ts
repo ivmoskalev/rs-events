@@ -68,20 +68,23 @@ const MergedEventSchema = z.object({
   description: z.string().optional(),
 
   // Date and time (ISO 8601 strings)
-  date: z.string(), // ISO 8601 date
+  date: z.string(), // YYYY-MM-DD in the event timezone
+  time: z.string(),
   startTime: z.string().optional(), // ISO 8601 datetime
   endTime: z.string().optional(), // ISO 8601 datetime
   timezone: z.string().optional(),
 
   // Organization
-  organizedBy: z.string().optional(),
-  organization: z.string().optional(),
-  eventType: z.string().optional(),
+  organizedBy: z.string(),
+  organization: z.string(),
+  eventType: z.string(),
+  additionalInfo: z.string().optional(),
   eventStatus: z.string().optional(),
 
   // Location
+  type: z.enum(['Online', 'Offline']),
   address: z.string().default('Online'),
-  city: z.string().default('Online'),
+  city: z.string().default(''),
   country: z.string().optional(),
   venue: z.string().optional(),
 

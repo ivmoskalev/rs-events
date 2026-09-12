@@ -13,6 +13,47 @@ function unixToIso(timestamp: number): string {
   return new Date(timestamp * 1000).toISOString();
 }
 
+function formatEventDate(timestamp: number, timezone?: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: timezone,
+    }).format(timestamp * 1000);
+  } catch {
+    return unixToIso(timestamp).slice(0, 10);
+  }
+}
+
+function formatEventTime(timestamp: number, timezone?: string, timezoneLabel?: string): string {
+  try {
+    const time = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone: timezone,
+    }).format(timestamp * 1000);
+
+    return timezoneLabel ? `${time} ${timezoneLabel}` : time;
+  } catch {
+    return unixToIso(timestamp).slice(11, 16);
+  }
+}
+
+function getEventType(eventType: string | undefined, title: string): string {
+  if (eventType?.trim()) return eventType;
+
+  const normalizedTitle = title.toLowerCase();
+  if (normalizedTitle.includes('course')) return 'Course';
+  if (normalizedTitle.includes('meetup')) return 'Meetup';
+  if (normalizedTitle.includes('workshop')) return 'Workshop';
+  if (normalizedTitle.includes('webinar') || normalizedTitle.includes('вебинар')) return 'Webinar';
+  if (normalizedTitle.includes('conference')) return 'Conference';
+
+  return 'Event';
+}
+
 function deduplicateSpeakers(
   speakers: Array<{ id: number; name: string; photo?: string; position?: string; company?: string }>,
 ): OutputSpeaker[] {
@@ -161,7 +202,11 @@ export function mergeEventData(
   // Extract date/time information
   const detailsDates = mainProps?.details?.dates_timestamp;
   const dateTimestamp = listEvent.time_stamp.start || detailsDates?.start;
-  const date = dateTimestamp ? unixToIso(dateTimestamp) : new Date().toISOString();
+  const timezoneInfo = mainProps?.details?.timezones?.[0];
+  const timezone = timezoneInfo?.id || timezoneInfo?.zone_name;
+  const timezoneLabel = timezoneInfo?.zone_name || timezoneInfo?.id;
+  const date = formatEventDate(dateTimestamp, timezone);
+  const time = formatEventTime(dateTimestamp, timezone, timezoneLabel);
 
   const startTime = (listEvent.time_stamp.start || detailsDates?.start)
     ? unixToIso(listEvent.time_stamp.start || detailsDates!.start!)
@@ -186,22 +231,35 @@ export function mergeEventData(
 
   // Extract location from details
   const location = mainProps?.details?.location;
-  const timezone = mainProps?.details?.timezones?.[0]?.zone_name;
+  const participationFormat = mainProps?.details?.participation_format;
+  const participationLocation = participationFormat?.location;
+  const hasPhysicalLocation = Boolean(
+    location?.address || location?.city || location?.venue || participationLocation,
+  );
+  const isOnline = participationFormat?.online ?? !hasPhysicalLocation;
+  const eventFormat = isOnline ? 'Online' : 'Offline';
+  const offlineLabel = [location?.city, location?.country].filter(Boolean).join(', ');
 
   return {
     id: listEvent.id,
     title: listEvent.title,
     description: descriptionText,
     date,
+    time,
     startTime,
     endTime,
     timezone,
-    organizedBy: eventNavProps?.event?.org_team,
-    organization: undefined, // Not available in new structure
-    eventType: listEvent.event_type,
+    organizedBy: isOnline
+      ? 'Online'
+      : offlineLabel || participationLocation || location?.venue || location?.address || 'Offline',
+    organization: listEvent.community?.title || 'Rolling Scopes School',
+    eventType: getEventType(listEvent.event_type, listEvent.title),
     eventStatus: listEvent.event_status,
-    address: location?.address || 'Online',
-    city: location?.city || 'Online',
+    type: eventFormat,
+    address: isOnline
+      ? 'Online'
+      : location?.address || location?.venue || participationLocation || '',
+    city: isOnline ? '' : location?.city || '',
     country: location?.country,
     venue: location?.venue,
     href,
